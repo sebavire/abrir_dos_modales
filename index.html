@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oportunidades Laborales</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body>
+
+
+  <div class="inicio_sesion-derecha">
+
+
+
+  </div>
+
+
+
+  <div class="registro-derecha">
+    <button class="registrarse" onclick="abrirSelectorLogin()">iniciarSesion</button>
+    <button class="registrarse" onclick="abrirSelectorRegistro()">Registrarse</button>
+
+  </div>
+
+
+
+
+  <header>
+
+
+    <div class="buttons">
+      <a href="index.html">
+        <button class="btn">JBE</button>
+      </a>
+    </div>
+
+    <div class="nor">
+      <a class="gtn" href="https://www.youtube.com/watch?v=QYdK_Vp9nkI&ab_channel=SecuenTales" target="_blank">¿Listo
+        para dejar de buscar y empezar a encontrar?</a>
+      <a class="gtn" href="//www.youtube.com/watch?v=P06OA9nNJFg&ab_channel=ModoGuerraClub" target="_blank">¿Te imaginás
+        despertarte con ganas un lunes? </a>
+    </div>
+
+
+
+  </header>
+
+   <!-- Modal para elegir tipo de usuario -->
+<div id="selectorModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="cerrarModal()">&times;</span>
+    <p>Seleccioná una opción para continuar:</p>
+    <div style="display: flex; justify-content: space-around; margin-top: 20px;">
+      <button id="btnExalumno" class="submit-btn">Exalumno</button>
+      <br>
+      <button id="btnEmpresa" class="submit-btn">Empresa</button>
+    </div>
+  </div>
+</div>
+
+  <div id="registroModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="cerrarModal()">&times;</span>
+      <h3 style="color: rgb(85, 83, 83);">Crear Cuenta</h3>
+      <form id="form_registro">
+      <div class="form-group">
+        <input type="text" placeholder="Nombre" required name="nombre" id="nombre">
+      </div>
+      <div class="form-group">
+        <input type="text" placeholder="Apellido" required name="apellido" id="apellido" >
+      </div>
+      <div class="form-group">
+        <input type="password" placeholder="Contraseña" required name="password" id="password">
+      </div>
+      <div class="form-group">
+        <input type="email" placeholder="Correo electrónico" required name="email" id="email">
+      </div>
+      <div class="form-group">
+        <input type="tel" placeholder="Número de teléfono" required name="telefono" id="telefono">
+      </div>
+      <button type="submit" class="submit-btn">Registrarse</button>
+    </form>
+      <br>
+    </div>
+  </div>
+
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="cerrarModal()">&times;</span>
+      <h3 style="color: rgb(85, 83, 83);">Iniciar Sesiòn</h3>
+      <form>
+
+        <div class="form-group">
+          <input type="email" placeholder="Correo electrónico" required>
+        </div>
+        <div class="form-group">
+          <input type="password" placeholder="Contraseña" required>
+        </div>
+
+        <button type="submit" class="submit-btn">Ingresar</button>
+      </form>
+      <br>
+    </div>
+  </div>
+
+ 
+
+
+</body>
+
+</html>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    function abrirModal() {
+      document.getElementById('registroModal').style.display = 'block';
+    }
+
+    function abrirModalLogin() {
+      document.getElementById('loginModal').style.display = 'block';
+    }
+
+    // Mostrar el selector antes del login o registro
+    function abrirSelectorLogin() {
+      document.getElementById('selectorModal').dataset.action = 'login';
+      document.getElementById('selectorModal').style.display = 'block';
+    }
+
+    function abrirSelectorRegistro() {
+      document.getElementById('selectorModal').dataset.action = 'registro';
+      document.getElementById('selectorModal').style.display = 'block';
+    }
+
+    // Cerrar cualquier modal
+    function cerrarModal() {
+      document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+    }
+
+    // Cuando el usuario elige "Exalumno" o "Empresa"
+    document.getElementById("btnExalumno").addEventListener("click", function () {
+      const selector = document.getElementById("selectorModal");
+      const accion = selector.dataset.action;
+      cerrarModal();
+
+      if (accion === "login") abrirModalLogin();
+      else if (accion === "registro") abrirModal();
+    });
+
+    document.getElementById("btnEmpresa").addEventListener("click", function () {
+      const selector = document.getElementById("selectorModal");
+      const accion = selector.dataset.action;
+      cerrarModal();
+
+      if (accion === "login") abrirModalLogin();
+      else if (accion === "registro") abrirModal();
+    });
+
+    // Hacer visibles las funciones globalmente
+    window.abrirSelectorLogin = abrirSelectorLogin;
+    window.abrirSelectorRegistro = abrirSelectorRegistro;
+    window.cerrarModal = cerrarModal;
+
+    // Permitir cerrar al hacer clic fuera
+    window.onclick = function (event) {
+      if (event.target.classList.contains("modal")) {
+        event.target.style.display = "none";
+      }
+    };
+
+    const form = document.getElementById("form_registro");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); // Evita recargar la página
+
+      const formData = new FormData(form);
+      formData.append("accion", "insertar");
+
+      fetch("./api/api_registrar_aspirante.php", {
+        method: "POST",
+        body: formData,
+      })
+        .then(res => {
+          if (!res.ok) {
+            throw new Error(`Error HTTP: ${res.status}`);
+          }
+          return res.json();
+        })
+        .then((data) => {
+          sessionStorage.setItem("usuario", formData.get("nombre"));
+          window.location.href = "jbe_2.html";
+        })
+        .catch((err) => alert("Error al registrar usuario: " + err));
+    });
+  });
+
+
+</script>
+
+
